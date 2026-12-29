@@ -59,7 +59,15 @@ o.mobile_options["androidIntentArguments"] = [
 o.set_preference("extensions.webextensions.uuids", json.dumps({"favourites-grid@andreasbraun.lu": UUID}))
 o.set_preference("network.dns.localDomains", ",".join(h + ".test" for h in HOSTS))
 driver_path = os.path.join(os.environ.get("GECKOWEBDRIVER", "/usr/local/share/gecko_driver"), "geckodriver")
-d = webdriver.Firefox(options=o, service=webdriver.FirefoxService(driver_path, service_args=["--allow-system-access", "--websocket-port", "9333", "--android-storage", "internal", "--log", "debug"], log_output="screens/driver.log"))
+for attempt in range(4):
+    try:
+        d = webdriver.Firefox(options=o, service=webdriver.FirefoxService(driver_path, service_args=["--allow-system-access", "--websocket-port", "9333", "--android-storage", "internal", "--log", "debug"], log_output="screens/driver.log"))
+        break
+    except Exception as e:  # a freshly started emulator is sometimes too busy
+        print("  start failed:", str(e).splitlines()[0], flush=True)
+        if attempt == 3:
+            raise
+        time.sleep(15)
 try:
     print("Firefox", d.capabilities["browserVersion"], d.capabilities["platformName"])
     d.install_addon(os.path.abspath("addon"), temporary=True)
