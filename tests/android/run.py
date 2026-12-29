@@ -30,13 +30,16 @@ def check(good, text):
 
 
 site_server.start(PORT)
+adb("root")  # the test profile can only be written as root on current Android versions
+time.sleep(3)
+adb("wait-for-device")
 adb("reverse", f"tcp:{PORT}", f"tcp:{PORT}")
 o = webdriver.FirefoxOptions()
 o.enable_mobile(android_package="org.mozilla.firefox", device_serial="emulator-5554")
 o.set_preference("extensions.webextensions.uuids", json.dumps({"favourites-grid@andreasbraun.lu": UUID}))
 o.set_preference("network.dns.localDomains", ",".join(h + ".test" for h in HOSTS))
 driver_path = os.path.join(os.environ.get("GECKOWEBDRIVER", "/usr/local/share/gecko_driver"), "geckodriver")
-d = webdriver.Firefox(options=o, service=webdriver.FirefoxService(driver_path, service_args=["--allow-system-access", "--websocket-port", "9333", "--log", "debug"], log_output="screens/driver.log"))
+d = webdriver.Firefox(options=o, service=webdriver.FirefoxService(driver_path, service_args=["--allow-system-access", "--websocket-port", "9333", "--android-storage", "internal", "--log", "debug"], log_output="screens/driver.log"))
 try:
     print("Firefox", d.capabilities["browserVersion"], d.capabilities["platformName"])
     d.install_addon(os.path.abspath("addon"), temporary=True)
