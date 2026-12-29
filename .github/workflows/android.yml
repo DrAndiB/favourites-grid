@@ -28,6 +28,8 @@ jobs:
           profile: pixel_7
           disable-animations: true
           script: adb install -g firefox.apk && python3 tests/android/run.py
+      - if: failure()
+        run: grep -vE 'Marionette\s+TRACE' screens/driver.log | cut -c1-300 | head -150
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screens, path: screens }
