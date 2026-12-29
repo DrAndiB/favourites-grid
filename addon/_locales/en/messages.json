@@ -77,6 +77,9 @@
   "noMatch": {
     "message": "No favourite matches. Press Enter to search with $1."
   },
+  "willOpen": {
+    "message": "Press Enter to open $1."
+  },
   "setButton": {
     "message": "Show button on web pages"
   },

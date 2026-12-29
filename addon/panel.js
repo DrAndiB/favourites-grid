@@ -60,7 +60,8 @@ function draw() {
   grid.classList.toggle("editing", editing);
   $("#empty").hidden = items.length > 0;
   $("#nomatch").hidden = !(items.length && !shown.length);
-  $("#nomatch").textContent = t("noMatch", Core.ENGINES[settings.engine]?.[0] || "Google");
+  const address = Core.toUrl(q.value);
+  $("#nomatch").textContent = address ? t("willOpen", Core.hostName(address)) : t("noMatch", Core.ENGINES[settings.engine]?.[0] || "Google");
   $("#edit").hidden = !items.length;
   $("#edit").textContent = t(editing ? "done" : "edit");
   $("#add").hidden = editing;
@@ -89,8 +90,23 @@ async function done() {
   else if (view === "overlay") await send({ t: "close" });
 }
 async function go(url) {
-  await send({ t: "open", url });
-  await done();
+  await send({ t: "open", url }); // over a web page this also closes the panel
+  if (view === "popup") window.close();
+}
+
+/* Over a web page, the back button should close the panel, not leave the page.
+   The panel's frame gets a history step of its own for that. It belongs to the
+   frame, so the page doesn't notice, and it goes away together with the frame. */
+if (view === "overlay") {
+  const step = () => history.pushState({ panel: true }, "");
+  step();
+  addEventListener("popstate", () => {
+    const dialog = $("dialog[open]");
+    if (dialog) dialog.close();
+    else if (editing) setEditing(false);
+    else { done(); return; }
+    step();
+  });
 }
 
 $("#search").addEventListener("submit", (e) => {

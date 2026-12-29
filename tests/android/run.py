@@ -24,10 +24,10 @@ def shot(name):
 
 
 def press(label):
-    """Taps something in Firefox's own interface, found by its text or description."""
+    """Taps something in Firefox's own interface, found by its text or description (the lowest match)."""
     for _ in range(4):
         tree = adb("exec-out", "uiautomator", "dump", "/dev/tty").decode(errors="replace")
-        for node in re.findall(r"<node [^>]*>", tree):
+        for node in reversed(re.findall(r"<node [^>]*>", tree)):
             if re.search(rf'(text|content-desc)="{label}"', node):
                 x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
                 adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
@@ -135,8 +135,24 @@ try:
     w, h = button()
     adb("shell", "input", "keyevent", "4")
     time.sleep(2)
-    print("  back with the grid open leads to", d.current_url)
     shot("04-back")
+    check(d.current_url.endswith("/b"), f"back closes the grid and stays on the page -> {d.current_url}")
+    w, h = button()
+    tap(w - 50, 14 + 54 + 14 + 24 + 54 + 8 + 21 + 14 + 24)
+    time.sleep(1)
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(1)
+    shot("04b-back-from-edit")
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(1)
+    shot("04c-back-again")
+    check(d.current_url.endswith("/b"), f"back leaves editing first, then the grid -> {d.current_url}")
+    w, h = button()
+    tap(22 + (w - 44) * .3, 136)
+    time.sleep(3)
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(2)
+    check(d.current_url.endswith("/b"), f"back from a favourite returns to the page -> {d.current_url}")
 
     # typing in the search field
     d.get(f"http://alpha.test:{PORT}/")
@@ -168,20 +184,34 @@ try:
     order = titles()
     check(order == ["Beta", "Gamma", "Alpha", "Delta"], f"dragging reorders -> {order}")
 
-    # from Firefox's own menu, and from its start page
+    # from Firefox's own menu
     d.get(f"http://alpha.test:{PORT}/")
     time.sleep(1)
     press("(More options|Menu|Main menu).*")
-    shot("09-menu")
     press("Extensions.*")
-    shot("10-extensions")
-    press("Favourites Grid.*")
+    press("Favourites Grid")
     time.sleep(2)
     shot("11-from-menu")
-    tap(22 + col * .5, 160)
+    tap(22 + col * .5, 136)
     time.sleep(3)
     shot("12-opened")
     check("beta.test" in d.current_url, f"menu, then favourite -> {d.current_url}")
+
+    # from Firefox's start page, where there is no web page behind the grid
+    press("(New tab|Open a new tab|Add tab).*")
+    time.sleep(1)
+    shot("13-start-page")
+    if "InputMethod" in adb("shell", "dumpsys", "window", "visible-apps").decode(errors="replace"):
+        adb("shell", "input", "keyevent", "4")
+    press("(More options|Menu|Main menu).*")
+    press("Extensions.*")
+    press("Favourites Grid")
+    time.sleep(2)
+    shot("14-start-page-grid")
+    tap(22 + col * 1.5, 136)
+    time.sleep(3)
+    shot("15-start-page-opened")
+    check(b"gamma.test" in adb("exec-out", "uiautomator", "dump", "/dev/tty"), "start page, menu, then favourite")
 finally:
     shot("99-end")
     d.quit()

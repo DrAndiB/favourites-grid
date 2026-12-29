@@ -77,6 +77,9 @@
   "noMatch": {
     "message": "Kein Favorit passt. Mit der Eingabetaste suchst du mit $1."
   },
+  "willOpen": {
+    "message": "Mit der Eingabetaste öffnest du $1."
+  },
   "setButton": {
     "message": "Knopf auf Webseiten zeigen"
   },

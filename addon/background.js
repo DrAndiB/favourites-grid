@@ -33,6 +33,7 @@ async function openUrl(url, view, sender) {
   if (!isWeb(url)) return;
   const { settings } = await load();
   const tab = await targetTab(view, sender);
+  if (tab && view === "overlay") await browser.tabs.sendMessage(tab.id, { t: "close" }).catch(() => {});
   if (tab && !settings.newTab) {
     try { await browser.tabs.update(tab.id, { url }); return; } catch { /* no tab behind the popup */ }
   }
