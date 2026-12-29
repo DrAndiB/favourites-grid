@@ -1,0 +1,5 @@
+node_modules/
+out/
+signed/
+screens/
+__pycache__/

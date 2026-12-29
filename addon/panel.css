@@ -1,0 +1,91 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e9ecf1, #141518);
+  --sheet: light-dark(#fff, #26282d);
+  --field: light-dark(#fff, #2f3238);
+  --ink: light-dark(#1a1d23, #f1f2f4);
+  --soft: light-dark(#59606d, #a7acb6);
+  --line: light-dark(#cfd5de, #454a53);
+  --accent: light-dark(#1b5fc4, #a3c7ff);
+  --on-accent: light-dark(#fff, #0d2242);
+  --danger: light-dark(#b3261e, #ffb4ab);
+  --cols: 5;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font: 15px/1.4 system-ui, Roboto, sans-serif; color: var(--ink); min-height: 100vh; overscroll-behavior: contain; }
+html[data-view="popup"] body { min-width: 380px; min-height: 0; }
+@media (pointer: coarse) { html[data-view="popup"] body { min-width: 0; } }
+main { max-width: 620px; margin: 0 auto; padding: 14px 12px 32px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+#search { display: flex; align-items: center; height: 54px; padding-left: 16px; border-radius: 18px; background: var(--field); }
+#search > svg { flex: none; color: var(--soft); }
+#search:focus-within { outline: 2px solid var(--accent); }
+#q { flex: 1; min-width: 0; height: 100%; padding: 0 12px; border: 0; background: none; font-size: 17px; outline: 0; }
+::placeholder { color: var(--soft); opacity: 1; }
+.icon { flex: none; width: 48px; height: 48px; display: grid; place-items: center; color: var(--soft); }
+.text { min-height: 48px; padding: 0 12px; color: var(--accent); font-weight: 600; }
+.solid { min-height: 48px; padding: 0 22px; border-radius: 24px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+#sheet { margin-top: 14px; border-radius: 28px; background: var(--sheet); padding: 24px 10px 6px; }
+#grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 20px 2px; }
+#grid li { position: relative; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 2px; border-radius: 14px; color: inherit; text-decoration: none;
+  -webkit-tap-highlight-color: transparent; user-select: none; }
+.pic { width: min(54px, 90%); aspect-ratio: 1; border-radius: 30%; overflow: hidden; display: grid; place-items: center;
+  font-size: 23px; font-weight: 600; color: #fff; box-shadow: 0 0 0 1px light-dark(#0000001a, #ffffff14); }
+.pic img { width: 100%; height: 100%; display: block; }
+.tile:active .pic { transform: scale(.94); }
+.name { width: 100%; font-size: 13px; line-height: 1.3; text-align: center; overflow: hidden; overflow-wrap: anywhere; hyphens: auto;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+footer { display: flex; align-items: center; margin-top: 14px; }
+footer span { flex: 1; }
+
+.remove { position: absolute; top: -13px; left: calc(50% - 46px); width: 40px; height: 40px; display: none; place-items: center; }
+.remove::before { content: ""; position: absolute; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); }
+.remove svg { position: relative; width: 14px; height: 14px; stroke-width: 3.4; color: var(--sheet); }
+.editing .remove { display: grid; }
+.editing .pic { touch-action: none; cursor: grab; }
+.lifted { z-index: 2; }
+.lifted .pic { transform: scale(1.14) !important; box-shadow: 0 8px 20px #0007; }
+.lifted .remove { visibility: hidden; }
+#hint { padding: 14px 16px; color: var(--soft); text-align: center; }
+
+#nomatch { padding: 8px 14px 4px; color: var(--soft); }
+#empty { padding: 10px 14px 4px; text-align: center; }
+#empty h1 { font-size: 20px; line-height: 1.3; }
+#empty p { margin: 8px auto 18px; max-width: 34ch; color: var(--soft); }
+
+#snack { position: fixed; left: 12px; right: 12px; bottom: 16px; max-width: 480px; margin: auto; display: flex; align-items: center;
+  padding: 2px 6px 2px 18px; min-height: 52px; border-radius: 16px; background: light-dark(#24272c, #e8eaee); color: light-dark(#fff, #1a1d23); }
+#snack span { flex: 1; }
+#snack .text { color: light-dark(#a3c7ff, #1b5fc4); }
+
+dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 24px); margin: 12px auto auto; padding: 22px 20px 14px; border: 0; border-radius: 26px;
+  background: var(--sheet); color: var(--ink); overflow: auto; }
+dialog::backdrop { background: #0009; }
+dialog h2 { font-size: 19px; margin-bottom: 14px; }
+dialog form > p { color: var(--soft); margin-bottom: 12px; }
+dialog form > .error { color: var(--danger); margin: 0; min-height: 22px; }
+label { display: block; margin-bottom: 14px; }
+label > span { display: block; margin-bottom: 4px; color: var(--soft); }
+dialog input[type="text"], textarea, select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); font-size: 16px; }
+textarea { resize: vertical; line-height: 1.5; }
+.line { display: flex; align-items: center; gap: 16px; min-height: 48px; margin-bottom: 8px; }
+.line > span { flex: 1; margin: 0; color: var(--ink); }
+.line select { width: auto; }
+.row { display: flex; justify-content: flex-end; gap: 6px; }
+.row.start { justify-content: flex-start; flex-wrap: wrap; margin: 4px 0 8px -12px; }
+.switch { appearance: none; flex: none; width: 50px; height: 30px; margin: 0; border-radius: 15px; background: var(--line); position: relative; cursor: pointer; }
+.switch::before { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+.switch:checked { background: var(--accent); }
+.switch:checked::before { left: 24px; background: var(--on-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .pic { transition: transform .12s; }
+  .switch::before { transition: left .12s; }
+}

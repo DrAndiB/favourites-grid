@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Favourites Grid</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<main>
+  <form id="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input id="q" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="none" spellcheck="false" data-ph="searchHint" data-label="searchHint">
+    <button type="button" id="close" class="icon" data-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </form>
+
+  <section id="sheet">
+    <ul id="grid"></ul>
+    <p id="nomatch" hidden></p>
+    <div id="empty" hidden>
+      <h1 data-i18n="emptyTitle"></h1>
+      <p data-i18n="emptyText"></p>
+      <button type="button" id="emptyImport" class="solid" data-i18n="pasteList"></button>
+    </div>
+    <footer>
+      <button type="button" id="settings" class="icon" data-label="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
+      <span></span>
+      <button type="button" id="add" class="text" data-i18n="add"></button>
+      <button type="button" id="edit" class="text" data-i18n="edit"></button>
+    </footer>
+  </section>
+  <p id="hint" data-i18n="editHint" hidden></p>
+</main>
+
+<div id="snack" role="status" hidden><span></span><button type="button" class="text" data-i18n="undo"></button></div>
+
+<dialog id="itemDialog">
+  <form method="dialog">
+    <h2></h2>
+    <label><span data-i18n="fieldName"></span><input name="title" type="text" autocomplete="off" enterkeyhint="next"></label>
+    <label><span data-i18n="fieldUrl"></span><input name="url" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"></label>
+    <p class="error" role="alert"></p>
+    <div class="row"><button type="button" class="text cancel" data-i18n="cancel"></button><button class="solid" data-i18n="save"></button></div>
+  </form>
+</dialog>
+
+<dialog id="settingsDialog">
+  <form method="dialog">
+    <h2 data-i18n="settings"></h2>
+    <label class="line"><span data-i18n="setButton"></span><input type="checkbox" name="button" class="switch"></label>
+    <label class="line"><span data-i18n="setNewTab"></span><input type="checkbox" name="newTab" class="switch"></label>
+    <label class="line"><span data-i18n="setCols"></span><select name="cols"><option>4</option><option>5</option><option>6</option></select></label>
+    <label class="line"><span data-i18n="setEngine"></span><select name="engine"></select></label>
+    <div class="row start"><button type="button" class="text" id="openImport" data-i18n="pasteList"></button><button type="button" class="text" id="copyList" data-i18n="copyList"></button></div>
+    <div class="row"><button class="solid" data-i18n="done"></button></div>
+  </form>
+</dialog>
+
+<dialog id="importDialog">
+  <form method="dialog">
+    <h2 data-i18n="pasteList"></h2>
+    <p data-i18n="importHelp"></p>
+    <textarea name="text" rows="9" autocapitalize="none" spellcheck="false" data-label="pasteList" placeholder="Wikipedia | wikipedia.org&#10;openstreetmap.org"></textarea>
+    <p class="error" role="alert"></p>
+    <div class="row"><button type="button" class="text cancel" data-i18n="cancel"></button><button class="solid" data-i18n="add"></button></div>
+  </form>
+</dialog>
+
+<script src="lib/core.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

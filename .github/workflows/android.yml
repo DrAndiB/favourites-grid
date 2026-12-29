@@ -1,0 +1,33 @@
+name: Try on Android
+on:
+  push:
+    branches: [main, "try/**"]
+    paths: ["addon/**", "tests/android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: pip install selenium pillow
+      - name: Get the current Firefox release for Android
+        run: |
+          v=$(curl -fsS https://product-details.mozilla.org/1.0/mobile_versions.json | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])")
+          echo "Firefox $v"
+          curl -fsSL -o firefox.apk "https://archive.mozilla.org/pub/fenix/releases/$v/android/fenix-$v-android-x86_64/fenix-$v.multi.android-x86_64.apk"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: adb install -g firefox.apk && python3 tests/android/run.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: screens, path: screens }

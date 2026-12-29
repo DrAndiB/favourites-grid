@@ -1,0 +1,107 @@
+{
+  "name": {
+    "message": "Favourites Grid"
+  },
+  "description": {
+    "message": "Your favourite sites as a grid with a search field, one tap away on every page. Made for Firefox on Android."
+  },
+  "openPanel": {
+    "message": "Open favourites"
+  },
+  "searchHint": {
+    "message": "Search or address"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "add": {
+    "message": "Add"
+  },
+  "edit": {
+    "message": "Edit"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "emptyTitle": {
+    "message": "No favourites yet"
+  },
+  "emptyText": {
+    "message": "Paste a list of sites, or open a site and tap the grid button, then Add."
+  },
+  "pasteList": {
+    "message": "Paste a list"
+  },
+  "copyList": {
+    "message": "Copy my list"
+  },
+  "editHint": {
+    "message": "Drag an icon to move it. Tap it to change the name or address."
+  },
+  "addItem": {
+    "message": "Add favourite"
+  },
+  "editItem": {
+    "message": "Change favourite"
+  },
+  "fieldName": {
+    "message": "Name"
+  },
+  "fieldUrl": {
+    "message": "Address"
+  },
+  "removeItem": {
+    "message": "Remove $1"
+  },
+  "removed": {
+    "message": "$1 removed"
+  },
+  "badUrl": {
+    "message": "That isn't a web address. Try something like example.org."
+  },
+  "duplicate": {
+    "message": "This page is already in your favourites."
+  },
+  "noMatch": {
+    "message": "No favourite matches. Press Enter to search with $1."
+  },
+  "setButton": {
+    "message": "Show button on web pages"
+  },
+  "setNewTab": {
+    "message": "Open in a new tab"
+  },
+  "setCols": {
+    "message": "Icons per row"
+  },
+  "setEngine": {
+    "message": "Search with"
+  },
+  "importHelp": {
+    "message": "One address per line. Put a name and a | in front if you want your own name."
+  },
+  "importBad": {
+    "message": "$1 lines have no valid address. The rest were added."
+  },
+  "imported": {
+    "message": "$1 favourites added"
+  },
+  "copied": {
+    "message": "List copied"
+  },
+  "copyFailed": {
+    "message": "The list couldn't be copied. Open the add-on from the Firefox menu and try again."
+  }
+}

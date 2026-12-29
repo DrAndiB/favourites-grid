@@ -1,0 +1,107 @@
+{
+  "name": {
+    "message": "Favoriten-Raster"
+  },
+  "description": {
+    "message": "Deine Lieblingsseiten als Raster mit Suchfeld, auf jeder Seite einen Tipp entfernt. Gemacht für Firefox auf Android."
+  },
+  "openPanel": {
+    "message": "Favoriten öffnen"
+  },
+  "searchHint": {
+    "message": "Suche oder Adresse"
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "settings": {
+    "message": "Einstellungen"
+  },
+  "add": {
+    "message": "Hinzufügen"
+  },
+  "edit": {
+    "message": "Bearbeiten"
+  },
+  "done": {
+    "message": "Fertig"
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "emptyTitle": {
+    "message": "Noch keine Favoriten"
+  },
+  "emptyText": {
+    "message": "Füge eine Liste mit Seiten ein. Oder öffne eine Seite, tippe auf den Raster-Knopf und dann auf Hinzufügen."
+  },
+  "pasteList": {
+    "message": "Liste einfügen"
+  },
+  "copyList": {
+    "message": "Liste kopieren"
+  },
+  "editHint": {
+    "message": "Zum Verschieben ein Symbol ziehen. Zum Ändern von Name oder Adresse antippen."
+  },
+  "addItem": {
+    "message": "Favorit hinzufügen"
+  },
+  "editItem": {
+    "message": "Favorit ändern"
+  },
+  "fieldName": {
+    "message": "Name"
+  },
+  "fieldUrl": {
+    "message": "Adresse"
+  },
+  "removeItem": {
+    "message": "$1 entfernen"
+  },
+  "removed": {
+    "message": "$1 entfernt"
+  },
+  "badUrl": {
+    "message": "Das ist keine Webadresse. Richtig wäre zum Beispiel example.org."
+  },
+  "duplicate": {
+    "message": "Diese Seite ist schon in deinen Favoriten."
+  },
+  "noMatch": {
+    "message": "Kein Favorit passt. Mit der Eingabetaste suchst du mit $1."
+  },
+  "setButton": {
+    "message": "Knopf auf Webseiten zeigen"
+  },
+  "setNewTab": {
+    "message": "In neuem Tab öffnen"
+  },
+  "setCols": {
+    "message": "Symbole pro Reihe"
+  },
+  "setEngine": {
+    "message": "Suchen mit"
+  },
+  "importHelp": {
+    "message": "Eine Adresse pro Zeile. Für einen eigenen Namen davor den Namen und ein | schreiben."
+  },
+  "importBad": {
+    "message": "$1 Zeilen enthalten keine gültige Adresse. Der Rest wurde hinzugefügt."
+  },
+  "imported": {
+    "message": "$1 Favoriten hinzugefügt"
+  },
+  "copied": {
+    "message": "Liste kopiert"
+  },
+  "copyFailed": {
+    "message": "Die Liste ließ sich nicht kopieren. Öffne das Add-on über das Firefox-Menü und versuche es noch einmal."
+  }
+}

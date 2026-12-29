@@ -1,0 +1,43 @@
+name: Build and sign
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: build
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+      WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test tests/core.test.js
+      - run: npm install --global web-ext@10
+      - run: env -u WEB_EXT_API_KEY -u WEB_EXT_API_SECRET web-ext lint --source-dir addon --self-hosted --warnings-as-errors
+      - name: Package
+        run: |
+          version=$(node -p "require('./addon/manifest.json').version")
+          echo "version=$version" >> "$GITHUB_ENV"
+          env -u WEB_EXT_API_KEY -u WEB_EXT_API_SECRET web-ext build --source-dir addon --artifacts-dir out --filename "favourites-grid-$version-unsigned.zip"
+      - uses: actions/upload-artifact@v4
+        with: { name: unsigned, path: out/*.zip }
+      # Mozilla signs each version number once, so a version that is already released is left alone.
+      - name: Sign with Mozilla and release
+        run: |
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "Not signed: the secrets AMO_JWT_ISSUER and AMO_JWT_SECRET are not set yet." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Version $version is already released. Raise the version in addon/manifest.json for a new one." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          web-ext sign --source-dir addon --channel unlisted --artifacts-dir signed --approval-timeout 1200000
+          mv signed/*.xpi "signed/favourites-grid-$version.xpi"
+          gh release create "v$version" "signed/favourites-grid-$version.xpi" --title "Favourites Grid $version" --notes "Signed by Mozilla. See the README for how to install it in Firefox for Android."
