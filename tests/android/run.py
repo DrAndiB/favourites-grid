@@ -64,38 +64,125 @@ try:
     print("Firefox", d.capabilities["browserVersion"], d.capabilities["platformName"])
     d.install_addon(os.path.abspath("addon"), temporary=True)
     time.sleep(4)
-    shot("1-installed")
     press("OK")
-    d.get(PANEL)
     time.sleep(1)
+    shot("01-welcome")
+    # Stay on the tab that is on screen, which is the add-on's welcome page.
+    for handle in d.window_handles:
+        d.switch_to.window(handle)
+        seen = d.execute_script("return document.visibilityState")
+        print("  tab", d.current_url, seen)
+        if seen == "visible":
+            break
+    check(not d.execute_script("return document.querySelector('#empty').hidden"), "welcome page explains how to start")
+
+    def store(k):
+        return d.execute_async_script("browser.storage.local.get(arguments[0]).then(r=>arguments[1](r[arguments[0]]))", k)
+
+    def titles():
+        """Reads the favourites from the add-on's own page in the visible tab."""
+        d.get(PANEL)
+        time.sleep(1)
+        return [i["title"] for i in store("items")]
+
     text = "\n".join(f"{h.title()} | http://{h}.test:{PORT}/" for h in HOSTS)
     d.execute_async_script("browser.runtime.sendMessage({t:'import',view:'page',text:arguments[0]}).then(arguments[1])", text)
     time.sleep(4)
-    shot("2-page")
-    items = d.execute_async_script("browser.storage.local.get('items').then(r=>arguments[0](r.items))")
+    items = store("items")
     check(len(items) == 4 and bool(items[0].get("icon")), "list imported and icon fetched")
 
+    box = None
+
+    def look():
+        global box
+        box = d.execute_script("return [mozInnerScreenX,mozInnerScreenY,devicePixelRatio,innerWidth,innerHeight,visualViewport.scale,visualViewport.width,visualViewport.height]")
+        x0, y0, dpr, iw, ih, scale, vw, vh = box
+        return (iw, ih) if abs(scale - 1) < .05 else (vw * scale, vh * scale)
+
+    def px(x, y):
+        x0, y0, dpr, scale = box[0], box[1], box[2], box[5]
+        ratio = dpr if abs(scale - 1) < .05 else DPR
+        return [str(int(x * ratio)), str(int(TOP + y * ratio))]
+
+    look()
+    DPR, TOP = box[2], box[1] * box[2]
+    print("  screen", box)
+
+    def tap(x, y):
+        adb("shell", "input", "tap", *px(x, y))
+
+    def button():
+        w, h = look()
+        tap(w - 36, h * .84 - 24)
+        time.sleep(2)
+        return w, h
+
     for path in ("/", "/strict", "/wide"):
+        name = path.strip("/") or "plain"
         d.get(f"http://alpha.test:{PORT}{path}")
         time.sleep(2)
-        shot("3-button" + path.replace("/", "-"))
-        # Where web content starts on the screen, and how many screen pixels a CSS pixel has.
-        g = d.execute_script("return [mozInnerScreenX,mozInnerScreenY,devicePixelRatio,innerWidth,innerHeight,visualViewport.scale,visualViewport.width,visualViewport.height]")
-        print("  geometry", g)
-        x0, y0, dpr, iw, ih, scale, vw, vh = g
-        plain = abs(scale - 1) < .05
-        w, h = (iw, ih) if plain else (vw * scale, vh * scale)
-
-        def tap(x, y):
-            adb("shell", "input", "tap", str(int((x0 * scale + x) * dpr)), str(int((y0 * scale + y) * dpr)))
-
-        tap(w - 36, h * .84 - 24)
-        time.sleep(2.5)
-        shot("4-open" + path.replace("/", "-"))
+        shot(f"02-{name}-page")
+        w, h = button()
+        shot(f"03-{name}-grid")
         tap(22 + (w - 44) * .3, 136)
         time.sleep(3)
-        check("beta.test" in d.current_url, f"{path}: button, then favourite -> {d.current_url}")
+        check("beta.test" in d.current_url, f"{name}: button, then favourite -> {d.current_url}")
+
+    # Android's back button while the grid is open
+    d.get(f"http://alpha.test:{PORT}/a")
+    d.get(f"http://alpha.test:{PORT}/b")
+    time.sleep(1)
+    w, h = button()
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(2)
+    print("  back with the grid open leads to", d.current_url)
+    shot("04-back")
+
+    # typing in the search field
+    d.get(f"http://alpha.test:{PORT}/")
+    time.sleep(1)
+    w, h = button()
+    tap(150, 41)
+    time.sleep(2)
+    shot("05-keyboard")
+    adb("shell", "input", "text", f"gamma.test:{PORT}/typed")
+    time.sleep(1)
+    shot("06-typed")
+    adb("shell", "input", "keyevent", "66")
+    time.sleep(3)
+    check("gamma.test" in d.current_url, f"typing an address goes there -> {d.current_url}")
+
+    # reorder with a finger, inside a web page
+    d.get(f"http://alpha.test:{PORT}/")
+    time.sleep(1)
+    w, h = button()
+    foot = 14 + 54 + 14 + 24 + 54 + 8 + 21 + 14 + 24
+    tap(w - 50, foot)
+    time.sleep(1)
+    shot("07-edit")
+    col = (w - 44) / 5
+    a1, b1 = px(22 + col / 2, 134), px(22 + col * 2.5, 134)
+    adb("shell", "input", "swipe", *a1, *b1, "900")
+    time.sleep(1.5)
+    shot("08-dragged")
+    order = titles()
+    check(order == ["Beta", "Gamma", "Alpha", "Delta"], f"dragging reorders -> {order}")
+
+    # from Firefox's own menu, and from its start page
+    d.get(f"http://alpha.test:{PORT}/")
+    time.sleep(1)
+    press("(More options|Menu|Main menu).*")
+    shot("09-menu")
+    press("Extensions.*")
+    shot("10-extensions")
+    press("Favourites Grid.*")
+    time.sleep(2)
+    shot("11-from-menu")
+    tap(22 + col * .5, 160)
+    time.sleep(3)
+    shot("12-opened")
+    check("beta.test" in d.current_url, f"menu, then favourite -> {d.current_url}")
 finally:
-    shot("9-end")
+    shot("99-end")
     d.quit()
 sys.exit(bool(failed))

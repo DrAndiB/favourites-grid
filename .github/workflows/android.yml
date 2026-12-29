@@ -40,9 +40,10 @@ jobs:
           print("SHOTS", fs)
           if ims:
               ims = [i.resize((360, i.height * 360 // i.width)) for i in ims]
-              sheet = Image.new("RGB", (366 * len(ims), max(i.height for i in ims)), "#888")
+              hh = max(i.height for i in ims) + 6
+              sheet = Image.new("RGB", (366 * 7, hh * -(-len(ims) // 7)), "#888")
               for n, i in enumerate(ims):
-                  sheet.paste(i, (n * 366, 0))
+                  sheet.paste(i, (n % 7 * 366, n // 7 * hh))
               b = io.BytesIO(); sheet.save(b, "JPEG", quality=70)
               t = base64.b64encode(b.getvalue()).decode()
               for k in range(0, len(t), 4000):
