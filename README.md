@@ -4,6 +4,8 @@ A Firefox add-on, made for Android: your favourite sites as a grid with a search
 
 Firefox for Android doesn't let add-ons change the address bar or the new tab page. So this one puts a small grid button on web pages instead. Tap it and your favourites open over the page. You can also open them from the Firefox menu under **Extensions**.
 
+Firefox's own start page can't show the button. There, go to **Extensions → Favourites Grid → Settings** in the menu, which opens the grid as a tab.
+
 - Tap a favourite to open it, or type to search or go to an address. Typing also filters your favourites.
 - **Add** saves the page you're on.
 - **Edit** lets you drag icons around, rename and remove them.

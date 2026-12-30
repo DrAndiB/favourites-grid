@@ -206,19 +206,28 @@ try:
     shot("12-opened")
     check("beta.test" in d.current_url, f"menu, then favourite -> {d.current_url}")
 
-    # from Firefox's start page, where there is no web page behind the grid
+    # On Firefox's start page the menu leads to the add-on's entry; "Settings" there opens the grid as a tab.
     press("(New tab|Open a new tab|Add tab).*")
     time.sleep(1)
-    shot("13-start-page")
     press("(More options|Menu|Main menu).*")
     press("Extensions.*")
     press("Favourites Grid")
-    time.sleep(2)
+    press("Settings")
+    time.sleep(3)
     shot("14-start-page-grid")
     tap(22 + col * 1.5, 136)
     time.sleep(3)
     shot("15-start-page-opened")
-    check(b"gamma.test" in adb("exec-out", "uiautomator", "dump", "/dev/tty"), "start page, menu, then favourite")
+    check(b"gamma.test" in adb("exec-out", "uiautomator", "dump", "/dev/tty"), "start page, add-on settings, then favourite")
+
+    # Icons and names from real websites. Shown for information; other people's servers don't decide the result.
+    d.get(PANEL)
+    time.sleep(1)
+    d.execute_async_script("browser.runtime.sendMessage({t:'import',view:'page',text:arguments[0]}).then(arguments[1])",
+                           "wikipedia.org\nopenstreetmap.org\nmozilla.org\ngithub.com\nbbc.com\narchive.org\npython.org\nnasa.gov")
+    time.sleep(20)
+    print("  real sites:", [(i["title"], bool(i.get("icon"))) for i in store("items")[4:]])
+    shot("16-real-sites")
 finally:
     shot("99-end")
     d.quit()
