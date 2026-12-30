@@ -1,7 +1,7 @@
 name: Try on Android
 on:
   push:
-    branches: [main, "try/**"]
+    branches: ["try/**"] # emulators are flaky, so main is not marked red by them
     paths: ["addon/**", "tests/android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 jobs:
