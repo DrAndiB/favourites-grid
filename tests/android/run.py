@@ -38,6 +38,21 @@ def press(label):
     return False
 
 
+def settle():
+    """Closes the emulator's own 'isn't responding' windows, which would swallow every tap."""
+    for _ in range(6):
+        try:
+            tree = adb("exec-out", "uiautomator", "dump", "/dev/tty").decode(errors="replace")
+        except subprocess.CalledProcessError:
+            time.sleep(3)
+            continue
+        if "responding" not in tree:
+            return
+        print("  closing an emulator error window")
+        press("Wait")
+        time.sleep(4)
+
+
 def check(good, text):
     print(("PASS " if good else "FAIL ") + text, flush=True)
     if not good:
@@ -50,6 +65,8 @@ time.sleep(3)
 adb("wait-for-device")
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 adb("shell", "dumpsys", "battery", "set", "ac", "1")
+time.sleep(20)
+settle()
 adb("reverse", f"tcp:{PORT}", f"tcp:{PORT}")
 o = webdriver.FirefoxOptions()
 o.enable_mobile(android_package="org.mozilla.firefox", device_serial="emulator-5554")
@@ -72,6 +89,7 @@ try:
     print("Firefox", d.capabilities["browserVersion"], d.capabilities["platformName"])
     d.install_addon(os.path.abspath("addon"), temporary=True)
     time.sleep(4)
+    settle()
     press("OK")
     time.sleep(1)
     shot("01-welcome")
