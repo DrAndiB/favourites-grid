@@ -169,12 +169,13 @@ try:
     tap(150, 41)
     time.sleep(2)
     shot("05-keyboard")
-    adb("shell", "input", "text", f"gamma.test:{PORT}/typed")
+    adb("shell", "input", "text", f"http://gamma.test:{PORT}/typed")
     time.sleep(1)
     shot("06-typed")
     adb("shell", "input", "keyevent", "66")
-    time.sleep(3)
-    check("gamma.test" in d.current_url, f"typing an address goes there -> {d.current_url}")
+    time.sleep(4)
+    shot("06b-typed-opened")
+    check("gamma.test" in d.current_url and "gamma" in d.page_source, f"typing an address goes there -> {d.current_url}")
 
     # reorder with a finger, inside a web page
     d.get(f"http://alpha.test:{PORT}/")
@@ -209,8 +210,6 @@ try:
     press("(New tab|Open a new tab|Add tab).*")
     time.sleep(1)
     shot("13-start-page")
-    if "InputMethod" in adb("shell", "dumpsys", "window", "visible-apps").decode(errors="replace"):
-        adb("shell", "input", "keyevent", "4")
     press("(More options|Menu|Main menu).*")
     press("Extensions.*")
     press("Favourites Grid")
